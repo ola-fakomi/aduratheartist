@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gallery · Adura</title>
+<meta name="claude:search" content="A 3D walk-in gallery for an illustrator who signs as Adura. An entry screen invites you in; inside, a round skylit room hangs each artwork in a slim black frame with a wall label, and scrolling turns you to face each piece. A panel on the right switches between colour rooms: Purple, White, Gold and Blue/Green. Like a virtual museum rotunda or online exhibition.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Gochi+Hand&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+:root{--ink:#201d1f;--char:#2f2d31;--paper:#ecebe8;--pink:#f45fb3;--yellow:#f9d36b;--mint:#4fdcc2;--blue:#3a9cf2;--glass:rgba(32,29,31,.55)}
+*{box-sizing:border-box}
+html{scroll-snap-type:y mandatory;background:#2a2624}
+html.locked{overflow:hidden}
+body{margin:0;font:16px/1.5 "DM Sans",system-ui,sans-serif;color:var(--ink)}
+a{color:inherit}
+.snap{height:100vh;scroll-snap-align:start}
+canvas#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+.veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 80% at 50% 45%,transparent 55%,rgba(20,14,10,.38))}
+.glass{background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff}
+
+/* top bar */
+.hud{position:fixed;left:0;right:0;padding:22px clamp(18px,4vw,44px);display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:5}
+.hud.top{top:0;justify-content:flex-start;gap:12px}.hud.bot{bottom:0;align-items:flex-end}
+.hud a,.hud button{pointer-events:auto}
+.badge{width:52px;height:52px;border-radius:15px;background:var(--ink);display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.25);flex:none}
+.badge .amark{width:34px;height:25px;fill:#fff;display:block}
+.back{text-decoration:none;font-weight:500;font-size:14px;padding:10px 16px;border-radius:99px;transition:background .2s}
+.back:hover{background:rgba(32,29,31,.8)}
+.back:focus-visible,.rooms button:focus-visible,.nav button:focus-visible,.enter-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* room switcher, right side */
+.rooms{position:fixed;right:clamp(18px,4vw,44px);top:50%;translate:0 -50%;z-index:5;border-radius:22px;padding:14px 10px 10px;width:212px;transition:opacity .6s}
+.rooms h2{margin:0 10px 8px;font:400 20px/1 "Gochi Hand",cursive;color:var(--yellow)}
+.rooms ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.rooms button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;width:100%;padding:10px 12px;border-radius:14px;cursor:pointer;transition:background .2s,color .2s}
+.rooms button:hover:not([aria-current]){background:rgba(255,255,255,.1)}
+.rooms button[aria-current]{background:#fff;color:var(--ink)}
+.rooms i{grid-row:span 2;width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+.rooms b{font:800 19px/1.05 "Bricolage Grotesque",sans-serif;font-stretch:80%;text-transform:uppercase;letter-spacing:.01em}
+.rooms small{font-size:12.5px;opacity:.7}
+
+/* now looking at */
+.now{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.45);max-width:60vw}
+.now .n{font-size:14px;font-weight:500;padding:9px 16px;border-radius:99px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-shadow:none}
+.now h1{margin:2px 0 0;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-stretch:80%;font-size:clamp(28px,4vw,46px);line-height:1;letter-spacing:-.01em}
+.nav{display:flex;align-items:center;gap:10px}
+.nav button{width:46px;height:46px;border-radius:50%;border:0;font-size:18px;cursor:pointer}
+.nav button:hover{background:rgba(32,29,31,.8)}
+.hint{position:fixed;left:50%;bottom:30px;translate:-50% 0;z-index:5;font-size:14px;padding:8px 16px;border-radius:99px;transition:opacity .5s;pointer-events:none;white-space:nowrap}
+
+/* wall plates: flat 2D labels that ride along with each piece */
+.plates{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.plate{position:absolute;left:0;top:0;width:250px;background:#fbfaf7;color:var(--ink);border-radius:6px;padding:16px 18px 15px;box-shadow:0 14px 30px rgba(20,14,10,.22),0 2px 6px rgba(20,14,10,.12);will-change:transform,opacity;opacity:0;visibility:hidden}
+.plate h3{margin:0;font:800 23px/1.02 "Bricolage Grotesque",sans-serif;font-stretch:85%;letter-spacing:-.005em}
+.plate .by{margin:8px 0 0;font-size:13px;line-height:1.35;color:#5a545a}
+.plate .note{margin:10px 0 0;font:400 19px/1.15 "Gochi Hand",cursive;color:#2f2d31}
+.plate .soon{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--c);color:var(--ink)}
+@media(max-width:760px){.plate{width:min(300px,82vw)}}
+
+/* entry screen */
+.enter{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(31,28,30,.62),rgba(22,20,22,.88));color:#fff;text-align:center;padding:24px;transition:opacity .9s ease,visibility 0s .9s}
+.enter.gone{opacity:0;visibility:hidden;pointer-events:none}
+.enter .box{display:grid;justify-items:center}
+.enter .hand{font:400 clamp(26px,3vw,36px)/1 "Gochi Hand",cursive;color:var(--yellow);margin:26px 0 0;rotate:-3deg}
+.enter h1{margin:4px 0 0;font:800 clamp(72px,13vw,170px)/.86 "Bricolage Grotesque",sans-serif;font-stretch:78%;text-transform:uppercase;letter-spacing:-.01em}
+.enter p.sub{margin:18px 0 0;max-width:36ch;color:rgba(255,255,255,.75)}
+.enter .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.enter .chips span{display:flex;align-items:center;gap:7px;font-size:13px;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.1)}
+.enter .chips i{width:11px;height:11px;border-radius:50%;background:var(--c)}
+.enter-btn{position:relative;overflow:hidden;margin-top:32px;border:0;border-radius:99px;padding:17px 34px;min-width:230px;font:700 17px "DM Sans",sans-serif;background:rgba(255,255,255,.14);color:#fff;cursor:wait;transition:background .3s,color .3s,transform .2s}
+.enter-btn .fill{position:absolute;inset:0;width:var(--p,0%);background:rgba(255,255,255,.18);transition:width .3s}
+.enter-btn span{position:relative}
+.enter-btn.ready{background:#fff;color:var(--ink);cursor:pointer}
+.enter-btn.ready:hover{transform:scale(1.04)}
+.enter-btn.ready .fill{display:none}
+.enter .back2{margin-top:20px;font-size:14px;color:rgba(255,255,255,.65)}
+.enter .badge{animation:breathe 1.8s ease-in-out infinite}
+.enter.ok .badge{animation:none}
+@keyframes breathe{50%{transform:scale(.92)}}
+
+/* quick fade while changing rooms */
+.swap{position:fixed;inset:0;z-index:15;background:#1e1b1d;opacity:0;pointer-events:none;transition:opacity .35s}
+.swap.on{opacity:1}
+
+html:not(.in) .plates,html:not(.in) .rooms,html:not(.in) .hud.bot,html:not(.in) .hint{opacity:0;pointer-events:none}
+.hud.bot,.hint{transition:opacity .6s}
+
+@media(max-width:760px){
+ .rooms{top:86px;translate:none;left:0;right:0;width:auto;border-radius:0;padding:0 clamp(18px,4vw,44px);background:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow-x:auto;scrollbar-width:none}
+ .rooms h2{display:none}
+ .rooms ul{display:flex;gap:6px;width:max-content}
+ .rooms button{grid-template-columns:auto auto;column-gap:8px;padding:8px 14px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:99px}
+ .rooms i{grid-row:auto;width:13px;height:13px}
+ .rooms b{font-size:15px}
+ .rooms small{display:none}
+ .hint{bottom:96px}.now{max-width:70vw}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-snap-type:none}.enter .badge{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="veil"></div>
+
+<div class="hud top">
+  <a class="badge" href="index.html" aria-label="Adura the Artist, home"><svg class="amark" viewBox="-2 -3 138 101" aria-hidden="true"><path fill-rule="evenodd" d="M3.97,94.05C2.78,92.83 2.46,91.86 2.81,90.46C2.96,89.86 3.28,89.08 3.54,88.71C3.79,88.35 4.00,87.87 4.00,87.66C4.00,87.45 4.12,87.20 4.28,87.11C4.43,87.02 4.71,86.59 4.90,86.16C5.09,85.73 5.52,84.92 5.86,84.38C6.20,83.83 6.93,82.59 7.49,81.62C8.05,80.66 8.71,79.58 8.94,79.21C9.18,78.84 9.75,77.89 10.22,77.08C10.68,76.28 11.23,75.43 11.45,75.18C11.81,74.77 12.27,74.07 14.12,71.14C14.54,70.49 15.32,69.35 15.88,68.61C16.43,67.87 17.19,66.79 17.58,66.20C20.11,62.32 27.35,53.14 32.66,47.06C33.42,46.20 33.96,45.39 33.88,45.25C33.71,44.98 32.80,45.04 27.62,45.66C24.10,46.08 21.88,46.54 16.25,48.03C15.22,48.31 13.70,48.70 12.88,48.90C12.05,49.10 11.08,49.38 10.72,49.52C10.36,49.67 9.40,49.94 8.60,50.12C7.79,50.31 6.34,50.69 5.38,50.97C2.85,51.71 1.52,51.60 0.93,50.59C0.82,50.40 0.56,50.25 0.36,50.25C0.08,50.25 0.00,49.86 0.01,48.44L0.02,46.62L1.10,45.94C1.70,45.56 2.57,45.18 3.03,45.10C3.86,44.96 5.44,44.50 8.56,43.50C9.42,43.22 10.32,43.00 10.55,43.00C10.79,43.00 11.52,42.82 12.18,42.59C12.84,42.37 13.99,42.04 14.75,41.86C15.51,41.68 17.02,41.30 18.12,41.00C19.23,40.71 21.00,40.25 22.06,39.98C23.13,39.72 24.93,39.27 26.06,38.98C27.20,38.70 28.69,38.35 29.38,38.20C30.06,38.06 31.36,37.74 32.25,37.50C33.14,37.26 34.44,36.94 35.12,36.79C38.50,36.07 39.28,35.89 41.25,35.37L43.38,34.82L45.61,32.47C51.31,26.49 58.97,19.15 64.51,14.36C67.27,11.98 75.26,5.53 76.75,4.49C77.23,4.15 78.15,3.45 78.78,2.94C79.42,2.42 80.05,2.00 80.18,2.00C80.31,2.00 80.63,1.78 80.87,1.50C81.12,1.23 81.47,1.00 81.65,1.00C81.84,1.00 82.10,0.77 82.25,0.50C82.47,0.09 82.77,-0.00 83.87,-0.00C84.74,-0.00 85.30,0.12 85.43,0.34C85.54,0.52 85.89,0.81 86.21,0.98C86.53,1.15 86.96,1.68 87.16,2.16C87.55,3.09 87.41,5.14 86.60,10.50C86.40,11.81 86.14,13.89 86.02,15.12C85.90,16.36 85.63,18.56 85.42,20.00C84.62,25.55 84.47,27.07 84.71,27.31C84.86,27.46 85.80,27.45 87.29,27.26C99.27,25.78 103.15,25.34 107.50,25.00C109.22,24.86 111.69,24.64 113.00,24.51C115.11,24.28 118.41,24.06 126.25,23.62C127.56,23.55 129.24,23.43 130.00,23.36C131.26,23.25 131.44,23.30 132.19,23.98C133.21,24.92 133.32,26.37 132.44,27.33C131.88,27.94 131.44,28.10 127.75,29.00C124.07,29.91 122.11,30.44 121.42,30.72C117.00,30.75 111.00,30.75 107.12,30.86C105.20,31.08 102.50,31.41 101.12,31.61C99.75,31.81 97.89,32.04 97.00,32.13C96.11,32.22 94.98,32.39 94.50,32.51C94.02,32.62 92.61,32.84 91.38,32.99C87.25,33.50 84.02,34.13 83.64,34.50C83.40,34.75 83.18,35.86 83.00,37.75C82.84,39.33 82.62,41.02 82.50,41.50C82.38,41.98 82.15,43.56 82.01,45.00C81.86,46.44 81.57,48.58 81.38,49.75C81.00,52.01 80.70,54.05 80.11,58.21C79.91,59.64 79.69,60.89 79.63,60.99C79.56,61.10 79.34,62.30 79.12,63.65C78.91,65.01 78.58,66.86 78.39,67.75C78.20,68.64 77.92,70.11 77.77,71.00C77.52,72.46 77.22,74.13 76.27,79.50C75.91,81.48 75.12,86.24 74.74,88.62C74.00,93.36 73.53,94.00 70.79,94.00C68.81,94.00 68.09,93.61 67.87,92.41C67.78,91.96 67.95,89.46 68.23,86.86C68.85,81.22 68.88,78.24 68.37,73.88C67.96,70.40 67.81,69.60 67.05,66.88C66.05,63.31 65.07,61.08 63.06,57.79C61.73,55.61 56.98,51.04 54.88,49.92C50.71,47.69 46.05,45.99 44.11,46.00C43.18,46.00 42.98,46.13 41.60,47.69C38.46,51.23 30.87,60.51 29.50,62.50C29.16,62.98 28.27,64.18 27.51,65.17C25.19,68.19 24.02,69.78 22.50,72.00C21.69,73.17 20.70,74.58 20.28,75.13C19.87,75.69 19.45,76.33 19.36,76.57C19.08,77.29 20.07,77.09 21.28,76.16C21.88,75.70 22.71,75.14 23.12,74.91C23.54,74.68 24.44,74.10 25.12,73.63C28.35,71.39 29.53,70.62 34.12,67.81C34.40,67.64 35.05,67.28 35.56,67.00C36.08,66.73 36.92,66.27 37.44,66.00C37.95,65.72 38.54,65.39 38.75,65.27C38.96,65.15 39.41,64.93 39.75,64.78C40.09,64.63 40.54,64.41 40.75,64.29C40.96,64.17 41.63,63.85 42.25,63.58C42.87,63.30 43.88,62.85 44.50,62.57C45.12,62.30 45.99,61.99 46.43,61.89C46.88,61.79 47.31,61.61 47.39,61.48C47.69,61.00 48.91,61.24 49.23,61.84C49.50,62.35 49.48,62.54 49.12,63.09C48.89,63.46 48.43,63.89 48.11,64.06C46.18,65.10 44.28,66.28 44.01,66.62C43.83,66.83 43.59,67.00 43.46,67.00C43.25,67.00 41.27,68.21 41.00,68.51C40.93,68.58 40.26,69.06 39.50,69.56C38.74,70.07 37.17,71.15 36.00,71.98C34.83,72.80 33.26,73.90 32.50,74.42C31.74,74.93 31.07,75.42 31.00,75.49C30.93,75.56 30.31,76.01 29.62,76.48C28.39,77.33 22.93,81.62 22.24,82.29C22.04,82.48 21.20,83.19 20.38,83.87C19.55,84.56 17.92,85.97 16.75,87.01C15.58,88.05 13.28,90.05 11.62,91.44C9.97,92.83 8.37,94.20 8.05,94.48C7.62,94.87 7.16,95.00 6.18,94.98C5.02,94.97 4.78,94.87 3.97,94.05ZM71.70,57.23C72.19,53.66 74.10,42.31 74.79,38.92C74.92,38.26 74.99,37.30 74.95,36.80L74.88,35.88L73.00,35.95C71.97,35.99 70.51,36.19 69.75,36.39C68.99,36.59 67.31,36.92 66.00,37.12C64.69,37.33 63.01,37.61 62.25,37.76C61.49,37.90 60.26,38.14 59.50,38.29C58.74,38.44 57.56,38.66 56.88,38.79C56.19,38.92 54.67,39.25 53.50,39.52C52.33,39.79 50.92,40.01 50.38,40.01C49.83,40.01 49.21,40.12 49.00,40.26C48.67,40.48 48.69,40.56 49.10,40.87C49.37,41.08 50.10,41.42 50.73,41.64C52.04,42.10 53.89,42.90 54.62,43.31C54.90,43.47 55.52,43.81 56.00,44.06C59.68,46.03 62.94,48.75 66.00,52.39C67.10,53.70 68.00,54.96 68.00,55.19C68.00,55.32 68.21,55.61 68.47,55.85C68.73,56.08 69.25,56.97 69.63,57.83C70.83,60.51 71.27,60.38 71.70,57.23ZM60.14,31.64C60.82,31.44 62.33,31.15 63.50,30.99C64.67,30.83 66.19,30.55 66.88,30.37C67.56,30.19 68.92,29.97 69.89,29.88C70.86,29.80 72.20,29.56 72.87,29.36C73.53,29.16 74.49,29.00 75.00,29.00C76.35,29.00 76.72,28.44 77.00,25.97C77.22,24.01 77.45,22.55 78.40,17.25C78.61,16.09 78.85,14.43 78.93,13.57C79.05,12.20 79.02,12.00 78.64,12.00C78.12,12.00 72.13,16.79 67.45,20.95C63.17,24.75 56.40,31.27 56.29,31.69C56.18,32.13 58.57,32.10 60.14,31.64Z"/></svg></a>
+  <a class="back glass" href="work.html">← back to Work</a>
+</div>
+
+<nav class="rooms glass" aria-label="Rooms">
+  <h2>pick a room</h2>
+  <ul id="roomList"></ul>
+</nav>
+
+<div class="hud bot"><div class="now"><div class="n" id="num"></div></div><div class="nav"><button class="glass" id="prev" aria-label="Previous artwork">←</button><button class="glass" id="next" aria-label="Next artwork">→</button></div></div>
+<div class="hint glass" id="hint">Scroll to walk around the room</div>
+
+<div class="plates" id="plates" aria-live="polite"></div>
+<div class="swap" id="swap"></div>
+
+<section class="enter" id="enter" aria-labelledby="enterTitle">
+  <div class="box">
+    <div class="badge" aria-hidden="true"><svg class="amark" viewBox="-2 -3 138 101" aria-hidden="true"><path fill-rule="evenodd" d="M3.97,94.05C2.78,92.83 2.46,91.86 2.81,90.46C2.96,89.86 3.28,89.08 3.54,88.71C3.79,88.35 4.00,87.87 4.00,87.66C4.00,87.45 4.12,87.20 4.28,87.11C4.43,87.02 4.71,86.59 4.90,86.16C5.09,85.73 5.52,84.92 5.86,84.38C6.20,83.83 6.93,82.59 7.49,81.62C8.05,80.66 8.71,79.58 8.94,79.21C9.18,78.84 9.75,77.89 10.22,77.08C10.68,76.28 11.23,75.43 11.45,75.18C11.81,74.77 12.27,74.07 14.12,71.14C14.54,70.49 15.32,69.35 15.88,68.61C16.43,67.87 17.19,66.79 17.58,66.20C20.11,62.32 27.35,53.14 32.66,47.06C33.42,46.20 33.96,45.39 33.88,45.25C33.71,44.98 32.80,45.04 27.62,45.66C24.10,46.08 21.88,46.54 16.25,48.03C15.22,48.31 13.70,48.70 12.88,48.90C12.05,49.10 11.08,49.38 10.72,49.52C10.36,49.67 9.40,49.94 8.60,50.12C7.79,50.31 6.34,50.69 5.38,50.97C2.85,51.71 1.52,51.60 0.93,50.59C0.82,50.40 0.56,50.25 0.36,50.25C0.08,50.25 0.00,49.86 0.01,48.44L0.02,46.62L1.10,45.94C1.70,45.56 2.57,45.18 3.03,45.10C3.86,44.96 5.44,44.50 8.56,43.50C9.42,43.22 10.32,43.00 10.55,43.00C10.79,43.00 11.52,42.82 12.18,42.59C12.84,42.37 13.99,42.04 14.75,41.86C15.51,41.68 17.02,41.30 18.12,41.00C19.23,40.71 21.00,40.25 22.06,39.98C23.13,39.72 24.93,39.27 26.06,38.98C27.20,38.70 28.69,38.35 29.38,38.20C30.06,38.06 31.36,37.74 32.25,37.50C33.14,37.26 34.44,36.94 35.12,36.79C38.50,36.07 39.28,35.89 41.25,35.37L43.38,34.82L45.61,32.47C51.31,26.49 58.97,19.15 64.51,14.36C67.27,11.98 75.26,5.53 76.75,4.49C77.23,4.15 78.15,3.45 78.78,2.94C79.42,2.42 80.05,2.00 80.18,2.00C80.31,2.00 80.63,1.78 80.87,1.50C81.12,1.23 81.47,1.00 81.65,1.00C81.84,1.00 82.10,0.77 82.25,0.50C82.47,0.09 82.77,-0.00 83.87,-0.00C84.74,-0.00 85.30,0.12 85.43,0.34C85.54,0.52 85.89,0.81 86.21,0.98C86.53,1.15 86.96,1.68 87.16,2.16C87.55,3.09 87.41,5.14 86.60,10.50C86.40,11.81 86.14,13.89 86.02,15.12C85.90,16.36 85.63,18.56 85.42,20.00C84.62,25.55 84.47,27.07 84.71,27.31C84.86,27.46 85.80,27.45 87.29,27.26C99.27,25.78 103.15,25.34 107.50,25.00C109.22,24.86 111.69,24.64 113.00,24.51C115.11,24.28 118.41,24.06 126.25,23.62C127.56,23.55 129.24,23.43 130.00,23.36C131.26,23.25 131.44,23.30 132.19,23.98C133.21,24.92 133.32,26.37 132.44,27.33C131.88,27.94 131.44,28.10 127.75,29.00C124.07,29.91 122.11,30.44 121.42,30.72C117.00,30.75 111.00,30.75 107.12,30.86C105.20,31.08 102.50,31.41 101.12,31.61C99.75,31.81 97.89,32.04 97.00,32.13C96.11,32.22 94.98,32.39 94.50,32.51C94.02,32.62 92.61,32.84 91.38,32.99C87.25,33.50 84.02,34.13 83.64,34.50C83.40,34.75 83.18,35.86 83.00,37.75C82.84,39.33 82.62,41.02 82.50,41.50C82.38,41.98 82.15,43.56 82.01,45.00C81.86,46.44 81.57,48.58 81.38,49.75C81.00,52.01 80.70,54.05 80.11,58.21C79.91,59.64 79.69,60.89 79.63,60.99C79.56,61.10 79.34,62.30 79.12,63.65C78.91,65.01 78.58,66.86 78.39,67.75C78.20,68.64 77.92,70.11 77.77,71.00C77.52,72.46 77.22,74.13 76.27,79.50C75.91,81.48 75.12,86.24 74.74,88.62C74.00,93.36 73.53,94.00 70.79,94.00C68.81,94.00 68.09,93.61 67.87,92.41C67.78,91.96 67.95,89.46 68.23,86.86C68.85,81.22 68.88,78.24 68.37,73.88C67.96,70.40 67.81,69.60 67.05,66.88C66.05,63.31 65.07,61.08 63.06,57.79C61.73,55.61 56.98,51.04 54.88,49.92C50.71,47.69 46.05,45.99 44.11,46.00C43.18,46.00 42.98,46.13 41.60,47.69C38.46,51.23 30.87,60.51 29.50,62.50C29.16,62.98 28.27,64.18 27.51,65.17C25.19,68.19 24.02,69.78 22.50,72.00C21.69,73.17 20.70,74.58 20.28,75.13C19.87,75.69 19.45,76.33 19.36,76.57C19.08,77.29 20.07,77.09 21.28,76.16C21.88,75.70 22.71,75.14 23.12,74.91C23.54,74.68 24.44,74.10 25.12,73.63C28.35,71.39 29.53,70.62 34.12,67.81C34.40,67.64 35.05,67.28 35.56,67.00C36.08,66.73 36.92,66.27 37.44,66.00C37.95,65.72 38.54,65.39 38.75,65.27C38.96,65.15 39.41,64.93 39.75,64.78C40.09,64.63 40.54,64.41 40.75,64.29C40.96,64.17 41.63,63.85 42.25,63.58C42.87,63.30 43.88,62.85 44.50,62.57C45.12,62.30 45.99,61.99 46.43,61.89C46.88,61.79 47.31,61.61 47.39,61.48C47.69,61.00 48.91,61.24 49.23,61.84C49.50,62.35 49.48,62.54 49.12,63.09C48.89,63.46 48.43,63.89 48.11,64.06C46.18,65.10 44.28,66.28 44.01,66.62C43.83,66.83 43.59,67.00 43.46,67.00C43.25,67.00 41.27,68.21 41.00,68.51C40.93,68.58 40.26,69.06 39.50,69.56C38.74,70.07 37.17,71.15 36.00,71.98C34.83,72.80 33.26,73.90 32.50,74.42C31.74,74.93 31.07,75.42 31.00,75.49C30.93,75.56 30.31,76.01 29.62,76.48C28.39,77.33 22.93,81.62 22.24,82.29C22.04,82.48 21.20,83.19 20.38,83.87C19.55,84.56 17.92,85.97 16.75,87.01C15.58,88.05 13.28,90.05 11.62,91.44C9.97,92.83 8.37,94.20 8.05,94.48C7.62,94.87 7.16,95.00 6.18,94.98C5.02,94.97 4.78,94.87 3.97,94.05ZM71.70,57.23C72.19,53.66 74.10,42.31 74.79,38.92C74.92,38.26 74.99,37.30 74.95,36.80L74.88,35.88L73.00,35.95C71.97,35.99 70.51,36.19 69.75,36.39C68.99,36.59 67.31,36.92 66.00,37.12C64.69,37.33 63.01,37.61 62.25,37.76C61.49,37.90 60.26,38.14 59.50,38.29C58.74,38.44 57.56,38.66 56.88,38.79C56.19,38.92 54.67,39.25 53.50,39.52C52.33,39.79 50.92,40.01 50.38,40.01C49.83,40.01 49.21,40.12 49.00,40.26C48.67,40.48 48.69,40.56 49.10,40.87C49.37,41.08 50.10,41.42 50.73,41.64C52.04,42.10 53.89,42.90 54.62,43.31C54.90,43.47 55.52,43.81 56.00,44.06C59.68,46.03 62.94,48.75 66.00,52.39C67.10,53.70 68.00,54.96 68.00,55.19C68.00,55.32 68.21,55.61 68.47,55.85C68.73,56.08 69.25,56.97 69.63,57.83C70.83,60.51 71.27,60.38 71.70,57.23ZM60.14,31.64C60.82,31.44 62.33,31.15 63.50,30.99C64.67,30.83 66.19,30.55 66.88,30.37C67.56,30.19 68.92,29.97 69.89,29.88C70.86,29.80 72.20,29.56 72.87,29.36C73.53,29.16 74.49,29.00 75.00,29.00C76.35,29.00 76.72,28.44 77.00,25.97C77.22,24.01 77.45,22.55 78.40,17.25C78.61,16.09 78.85,14.43 78.93,13.57C79.05,12.20 79.02,12.00 78.64,12.00C78.12,12.00 72.13,16.79 67.45,20.95C63.17,24.75 56.40,31.27 56.29,31.69C56.18,32.13 58.57,32.10 60.14,31.64Z"/></svg></div>
+    <p class="hand">come into my</p>
+    <h1 id="enterTitle">Gallery</h1>
+    <p class="sub">A round room for every colour. Scroll to turn and face each piece, and switch rooms on the right.</p>
+    <div class="chips" id="chips"></div>
+    <button class="enter-btn" id="enterBtn" disabled><span class="fill"></span><span id="enterLabel">Hanging the work…</span></button>
+    <a class="back2" href="work.html">or go back to Work</a>
+  </div>
+</section>
+
+<main id="snaps"></main>
+<script type="module" src="gallery.js"></script>
+</body>
+</html>

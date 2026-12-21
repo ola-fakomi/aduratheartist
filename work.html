@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work · Adura</title>
+<meta name="claude:search" content="Work page of a playful portfolio website for a digital illustrator who signs as Adura. Two ways in: a big card to step into a 3D walk-in gallery, and a card to just look at all the art. Below, each colour collection (Purple, White, Gold, Blue/Green) is a flat colour panel with its artworks laid out left to right in a sideways-scrolling row; clicking one opens it full size. Bold condensed titles, chalky scribbles and handwritten notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Gochi+Hand&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<script src="loader.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+<style>
+/* header: two ways in */
+.whead{--bg:var(--paper);padding:130px 0 70px}
+.whead h1{font-size:clamp(110px,18vw,250px);position:relative}
+.ways{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-top:34px}
+.way{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:300px;border-radius:26px;padding:28px 30px;text-decoration:none;overflow:hidden;transition:transform .3s cubic-bezier(.3,1.5,.5,1),box-shadow .3s}
+.way:hover{transform:translateY(-4px) rotate(-.4deg)}
+.way:focus-visible{outline:3px solid var(--pink);outline-offset:4px}
+.way .k{font:400 26px/1 "Gochi Hand",cursive}
+.way h2{font-size:clamp(54px,6.4vw,96px);line-height:.86;margin-top:6px}
+.way p.d{margin:14px 0 0;max-width:30ch;font-size:16px}
+.way .go{display:inline-flex;align-items:center;gap:10px;margin-top:22px;font-weight:700;padding:13px 22px;border-radius:99px;align-self:flex-start;transition:transform .25s}
+.way:hover .go{transform:translateX(5px)}
+.step{background:var(--char);color:#fff;box-shadow:0 24px 50px rgba(0,0,0,.2)}
+.step .k{color:var(--yellow)}
+.step p.d{color:rgba(255,255,255,.72)}
+.step .go{background:#fff;color:var(--char)}
+.step .txt{position:relative;z-index:2;max-width:56%}
+.step .peek{position:absolute;right:-4%;top:0;bottom:0;width:58%;z-index:1;-webkit-mask:linear-gradient(90deg,transparent,#000 38%);mask:linear-gradient(90deg,transparent,#000 38%)}
+.step .peek img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.step:hover .peek img{transform:scale(1.06)}
+.flat{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px rgba(47,45,49,.12)}
+.flat .k{color:var(--pink)}
+.flat p.d{color:#5a565c}
+.flat .go{background:var(--char);color:#fff}
+.flat .fan{position:absolute;right:30px;bottom:28px;width:132px;height:104px}
+.flat h2{font-size:clamp(50px,5vw,80px)}
+.flat .fan i{position:absolute;bottom:0;width:62px;height:84px;border-radius:9px;background:var(--c) center/cover;box-shadow:0 8px 18px rgba(0,0,0,.18);border:3px solid #fff;transform-origin:50% 120%;transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.flat .fan i:nth-child(1){left:6px;transform:rotate(-14deg)}
+.flat .fan i:nth-child(2){left:36px;transform:rotate(0);z-index:1}
+.flat .fan i:nth-child(3){left:66px;transform:rotate(14deg)}
+.flat:hover .fan i:nth-child(1){transform:rotate(-24deg)}
+.flat:hover .fan i:nth-child(3){transform:rotate(24deg)}
+@media(max-width:860px){.ways{grid-template-columns:1fr}.step .txt{max-width:none}.step{min-height:420px;justify-content:flex-end}.step .peek{left:0;right:0;width:auto;bottom:45%;-webkit-mask:linear-gradient(180deg,#000 50%,transparent);mask:linear-gradient(180deg,#000 50%,transparent)}.flat{min-height:0}.flat .fan{transform:scale(.75);transform-origin:100% 100%;right:20px;bottom:22px}}
+
+/* every collection, left to right */
+.row{padding:clamp(56px,7vw,96px) 0 clamp(50px,6vw,80px);scroll-margin-top:70px}
+.row .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 30px}
+.row h2{font-size:clamp(64px,9vw,130px);line-height:.85;position:relative;display:inline-block}
+.row .meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.row .count{font-size:26px;position:relative;display:inline-block}
+.row .blurb{max-width:32ch;font-size:16px;margin:0}
+.row .ctrl{display:flex;gap:10px;align-items:center}
+.row .ctrl button{width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:19px;cursor:pointer;transition:transform .2s,opacity .2s}
+.row .ctrl button:hover{transform:scale(1.08)}
+.row .ctrl button:disabled{opacity:.3;cursor:default;transform:none}
+.row .ctrl a{font-weight:700;text-decoration:none;margin-right:6px;box-shadow:inset 0 -2px 0 currentColor;padding-bottom:2px}
+.strip{display:flex;gap:clamp(18px,2.4vw,34px);overflow-x:auto;scroll-snap-type:x proximity;padding:44px calc(max(5vw,18px) + max(0px,(100vw - 1280px) / 2)) 26px;margin-top:6px;scrollbar-width:none;cursor:grab}
+.strip::-webkit-scrollbar{display:none}
+.strip.drag{cursor:grabbing;scroll-snap-type:none}
+.strip::after{content:"";flex:0 0 1px}
+.pc{flex:none;scroll-snap-align:center;margin:0;border:0;padding:0;background:none;font:inherit;color:inherit;text-align:left;cursor:zoom-in;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.pc:nth-child(3n+1){transform:rotate(-1.6deg)}.pc:nth-child(3n+2){transform:rotate(1.2deg) translateY(14px)}.pc:nth-child(3n){transform:rotate(-.5deg) translateY(-6px)}
+.pc:hover,.pc:focus-visible{transform:rotate(0) translateY(-8px) scale(1.03)}
+.pc:focus-visible{outline:none}.pc:focus-visible .art{outline:3px solid var(--ink);outline-offset:4px}
+.pc .art{height:var(--h);width:calc(var(--h) * var(--ar))}
+.pc.ph{cursor:default}
+.pc .art.ph{padding:10%;outline-offset:-9px;outline-width:2px}
+.pc .art.ph b{font-size:clamp(22px,2vw,30px)}
+.pc .cap{display:block;margin-top:14px;max-width:calc(var(--h) * var(--ar))}
+.pc .cap b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-stretch:80%;text-transform:uppercase;font-size:19px;line-height:1}
+.pc .cap span{display:block;font-family:"Gochi Hand",cursive;font-size:18px;line-height:1.1;margin-top:4px;opacity:.8}
+.row{--h:clamp(260px,44vh,420px)}
+.later{--bg:var(--paper);padding:clamp(60px,8vw,100px) 0}
+.later .hand{font-size:26px}
+.later ul{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:18px 0 0}
+.later li{padding:9px 16px;border-radius:99px;box-shadow:inset 0 0 0 2px rgba(47,45,49,.25);font-weight:500}
+@media(max-width:560px){.row{--h:min(330px,52vh)}.row .ctrl button{display:none}}
+</style>
+</head>
+<body>
+<main>
+<section class="whead panel">
+  <div class="wrap">
+    <p class="hand" style="font-size:30px">all of the</p><h1 class="brush"><span style="position:relative;display:inline-block">Work<span class="doodle" data-sc="rays" data-c="pink" data-w="4" data-still style="width:120px;height:120px;right:-86px;top:-30px"></span></span></h1>
+    <div class="ways">
+      <a class="way step" href="gallery.html">
+        <span class="peek" aria-hidden="true"><img src="gallery-preview.jpg" alt=""></span>
+        <span class="txt"><span class="k">step into my</span><h2 class="brush">Gallery</h2><p class="d">A round room for every colour. Turn to face each piece, one wall at a time.</p></span>
+        <span class="go">Step in <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="way flat" href="#all">
+        <span class="fan" aria-hidden="true" id="fan"></span>
+        <span class="txt"><span class="k">or just look at</span><h2 class="brush">All the art</h2><p class="d">Every piece, side by side. Sorted by colour.</p></span>
+        <span class="go">See them all <span aria-hidden="true">↓</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+<div id="all"></div>
+</main>
+
+<script src="sc.js"></script>
+<script src="motion.js"></script>
+<script>
+{
+const {ROOMS,LATER,boot,esc,paintAll,watch}=ADURA;
+const all=document.getElementById('all');
+const fan=document.getElementById('fan');
+const pur=ROOMS[0].items;
+fan.innerHTML=[pur[1],pur[0],pur[9]].map(x=>`<i style="background-image:url('${x.img}')"></i>`).join('');
+all.innerHTML=ROOMS.map(r=>{
+ const real=r.items.some(x=>x.img);
+ return `<section class="row panel" id="${r.id}" style="--bg:${r.bg};--ink:${r.ink};--mark:${r.mark}">
+  <div class="wrap top">
+   <div><p class="hand" style="font-size:24px;margin:0 0 6px">the ${esc(r.name.toLowerCase())} collection</p><h2 class="brush">${esc(r.name)}</h2></div>
+   <div class="meta"><span class="count hand" data-sc="circle" data-c="${r.id==='purple'?'white':'pink'}" data-w="3.5" data-pad="8 16 8 16">${r.items.length} pieces</span><p class="blurb">${esc(r.blurb)}${real?'':' Images going up soon.'}</p></div>
+   <div class="ctrl"><a href="gallery.html#${r.id}">walk this room in 3D</a><button type="button" data-dir="-1" aria-label="Scroll ${esc(r.name)} left">←</button><button type="button" data-dir="1" aria-label="Scroll ${esc(r.name)} right">→</button></div>
+  </div>
+  <div class="strip" tabindex="0" aria-label="${esc(r.name)} collection, scroll sideways">${r.items.map(x=>x.img
+   ?`<button type="button" class="pc" data-i="${x.i}" style="--ar:${x.ar}"><div class="art"><img src="${x.img}" alt="${esc(x.t)}" loading="lazy" draggable="false"></div><span class="cap"><b>${esc(x.t)}</b><span>${esc(x.n||'')}</span></span></button>`
+   :`<div class="pc ph" style="--ar:${x.ar}"><div class="art ph"><div><b>${esc(x.t)}</b><span>art goes up soon</span></div></div><span class="cap"><b>${esc(x.t)}</b></span></div>`).join('')}</div>
+ </section>`}).join('')+`<section class="later panel"><div class="wrap"><p class="hand">more rooms coming</p><ul>${LATER.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></section>`;
+
+/* sideways strips: buttons, wheel stays vertical, mouse drag to pan */
+all.querySelectorAll('.row').forEach(row=>{
+ const st=row.querySelector('.strip'),[pv,nx]=row.querySelectorAll('.ctrl button');
+ const upd=()=>{pv.disabled=st.scrollLeft<4;nx.disabled=st.scrollLeft>st.scrollWidth-st.clientWidth-4};
+ st.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);setTimeout(upd,300);
+ row.querySelectorAll('.ctrl button').forEach(b=>b.onclick=()=>st.scrollBy({left:+b.dataset.dir*st.clientWidth*.8,behavior:'smooth'}));
+ let down=null,moved=false;
+ st.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down={x:e.clientX,l:st.scrollLeft};moved=false});
+ addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x;if(Math.abs(dx)>5){moved=true;st.classList.add('drag')}if(moved)st.scrollLeft=down.l-dx});
+ addEventListener('pointerup',()=>{if(!down)return;down=null;st.classList.remove('drag')});
+ st.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+});
+let open;
+all.addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(t&&open)open(+t.dataset.i)});
+document.querySelector('.flat').addEventListener('click',e=>{e.preventDefault();all.scrollIntoView({behavior:'smooth'})});
+const jump=()=>{const id=location.hash.slice(1),el=id&&document.getElementById(id);if(el&&el.classList.contains('row'))el.scrollIntoView()};
+addEventListener('hashchange',jump);
+boot("Work",()=>{open=ADURA.lightbox();setTimeout(jump,60)});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+/* Adura motion layer (see motion.js). Uses the individual translate/rotate/scale
+   properties so it never fights the transforms already set in style.css or inline. */
+
+/* ---------- boiling doodles: three versions of the chalk line, flipped "on twos" ---------- */
+@keyframes boil{0%{filter:url(#chalk)}33%{filter:url(#chalk-b)}66%{filter:url(#chalk-c)}}
+.mo .doodle svg.sc path,.mo .reel-ring svg.sc path,.mo svg.arrows path{animation:boil .42s steps(1) infinite}
+.mo .doodle{pointer-events:auto}
+@keyframes wob{0%{rotate:0deg;scale:1}20%{rotate:-14deg;scale:1.15}45%{rotate:10deg}70%{rotate:-5deg}100%{rotate:0deg;scale:1}}
+.mo .doodle.wob{animation:wob .6s cubic-bezier(.3,1.4,.5,1)}
+
+/* ---------- brush headings: letters jump like they were stamped by hand ---------- */
+.lw{display:inline-block;white-space:nowrap}
+.lt{display:inline-block;transform-origin:50% 80%}
+@keyframes jig{0%{translate:0 0;rotate:0deg}30%{translate:0 -.09em;rotate:calc(var(--j) * 2.4deg)}60%{translate:0 .02em;rotate:calc(var(--j) * -1deg)}100%{translate:0 0;rotate:0deg}}
+.wig .lt{animation:jig .5s steps(5,end) both;animation-delay:calc(var(--i) * 28ms)}
+
+/* ---------- buttons and links ---------- */
+svg.sc.hov{z-index:3}
+.btn{transition:transform .25s cubic-bezier(.3,1.6,.5,1),scale .12s}
+.btn:active{scale:.95}
+.mo .btn:hover{transform:rotate(-1.5deg)}
+.picker button i{transition:scale .3s cubic-bezier(.3,1.8,.5,1)}
+.picker button:hover i{scale:1.35}
+
+/* ---------- cursor parallax and scroll drift (vars set by motion.js) ---------- */
+.peek .art{translate:calc(var(--mx,0) * -22px) calc(var(--my,0) * -16px)}
+.peek{translate:0 calc(var(--hs,0) * -120px)}
+.peek.p2{translate:0 calc(var(--hs,0) * -60px)}
+#hero .doodle{translate:calc(var(--mx,0) * 7px) calc(var(--my,0) * 6px)}
+#hero .doodle:nth-child(odd){translate:calc(var(--mx,0) * -10px) calc(var(--my,0) * -8px)}
+.figure .art,.feat .canvas,.ahead .me .art{transform:perspective(1100px) rotateY(calc(var(--mx,0) * 5deg)) rotateX(calc(var(--my,0) * -4deg))}
+.ahead .me .art{transform:perspective(1100px) rotate(3deg) rotateY(calc(var(--mx,0) * 5deg)) rotateX(calc(var(--my,0) * -4deg))}
+.figure .art{translate:0 calc(var(--pp,0) * 26px)}
+.figure .bk,.ahead .me .bk{translate:calc(var(--mx,0) * -14px) calc(var(--my,0) * -10px + var(--pp,0) * -30px)}
+.spread .words{translate:0 calc(var(--pp,0) * -14px)}
+.feat .canvas{translate:0 calc(var(--pp,0) * 30px)}
+
+/* Home tiles: lean toward the cursor, and the hand of cards fans out on hover */
+.tile .stack{transition:transform .4s cubic-bezier(.2,.8,.2,1);transform:perspective(700px) rotateY(calc(var(--tx,0) * 9deg)) rotateX(calc(var(--ty,0) * -7deg))}
+.tile .stack .art{transition:transform .5s cubic-bezier(.3,1.45,.5,1)}
+.tile:hover .stack .art:nth-child(1){transform:translateX(-78%) translateY(10px) rotate(-17deg)!important}
+.tile:hover .stack .art:nth-child(2){transform:translateY(-14px) scale(1.07)!important}
+.tile:hover .stack .art:nth-child(3){transform:translateX(78%) translateY(10px) rotate(17deg)!important}
+.thing,.item{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.mo .thing:hover{transform:rotate(0) translateY(-6px)}
+.thing:hover .doodle{animation:wob .6s cubic-bezier(.3,1.4,.5,1)}
+
+/* ---------- marquee band above the footer ---------- */
+.band{position:relative;z-index:4;margin:clamp(30px,6vw,70px) -4vw 0;rotate:-2.6deg;pointer-events:none}
+.band-in{background:var(--char);color:var(--paper);overflow:hidden;padding:14px 0 10px;box-shadow:0 14px 30px rgba(0,0,0,.14)}
+.band-track{display:flex;align-items:center;width:max-content;font-size:clamp(34px,4.4vw,60px);will-change:transform}
+.band-track span{padding:0 .3em;white-space:nowrap}
+.band-track .bs{width:.62em;height:.62em;flex:none;fill:var(--yellow);margin:0 .1em .08em}
+.band-track .bs:nth-of-type(3n+2){fill:var(--pink)}
+.band-track .bs:nth-of-type(3n){fill:var(--mint)}
+.band + .foot{padding-top:clamp(70px,9vw,120px)}
+
+/* ---------- cut-here lines between Work spreads ---------- */
+.cut{position:relative;height:40px;margin:clamp(10px,3vw,30px) 0;color:var(--ink);--cp:0}
+.cut-line{position:absolute;left:0;right:0;top:50%;border-top:2.5px dashed currentColor;opacity:.4}
+.cut-s{position:absolute;top:50%;left:calc(var(--cp) * (100% - 64px));translate:0 -50%;width:64px;height:40px;opacity:.85}
+.cut-s .sci{width:100%;height:100%;display:block}
+.cut-s .bl1,.cut-s .bl2{transform-origin:16px 20px;animation:snip .5s ease-in-out infinite alternate}
+.cut-s .bl2{animation-direction:alternate-reverse}
+@keyframes snip{from{rotate:-6deg}to{rotate:4deg}}
+.cut-tag{position:absolute;right:0;top:-12px;font-size:20px;opacity:.6;rotate:-3deg}
+.mo-still .cut-s{left:0}
+
+/* ---------- About: steps light up one after another ---------- */
+.mo .hire .step{transition:opacity .5s,translate .6s cubic-bezier(.3,1.4,.5,1),filter .5s}
+.mo .hire .step:not(.lit){opacity:.32;filter:grayscale(1);translate:0 10px}
+
+/* ---------- rolling word reel ---------- */
+.reel{position:relative;display:block;width:fit-content;font-size:.62em;color:var(--pink);margin-top:.12em}
+.reel-win{display:block;position:relative;height:1.9em;overflow:hidden;transition:width .6s cubic-bezier(.3,1.4,.5,1);
+ -webkit-mask:linear-gradient(transparent 0,rgba(0,0,0,.22) 14%,#000 34%,#000 70%,rgba(0,0,0,.22) 86%,transparent);mask:linear-gradient(transparent 0,rgba(0,0,0,.22) 14%,#000 34%,#000 70%,rgba(0,0,0,.22) 86%,transparent)}
+.reel-track{display:flex;flex-direction:column;align-items:flex-start;padding-top:.45em}
+.reel-track span{display:block;white-space:nowrap;height:1em;line-height:1em}
+.reel-ring{position:absolute;left:0;top:.45em;height:.9em;pointer-events:none;transition:width .6s cubic-bezier(.3,1.4,.5,1)}
+
+/* ---------- marker on: keep everything still ---------- */
+body.drawing .wig .lt,body.drawing .doodle.wob{animation:none}
+
+@media(prefers-reduced-motion:reduce){
+ .peek,.peek .art,#hero .doodle,.figure .art,.figure .bk,.spread .words,.feat .canvas,.ahead .me .bk{translate:none}
+ .tile .stack{transform:none}
+ .mo .hire .step:not(.lit){opacity:1;filter:none;translate:none}
+}

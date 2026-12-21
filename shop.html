@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop · Adura</title>
+<meta name="claude:search" content="Shop page of a playful portfolio website for a digital illustrator who signs as Adura. Prints, jigsaw puzzles and merch featuring the artwork, shown as tilted cards with 'soon' stickers, dry-brush headings and chalky scribbles on a flat blue panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Gochi+Hand&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<script src="loader.js"></script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="motion.css">
+<style>
+.shead{--bg:var(--paper);--mark:var(--pink);padding:140px 0 clamp(80px,10vw,140px);overflow:hidden}
+.shead h1{font-size:clamp(90px,15vw,220px);position:relative}
+.shead .lede{font-size:20px;max-width:42ch;margin-top:26px}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:40px 30px;margin-top:70px}
+.item{background:#fff;border-radius:22px;padding:18px 18px 26px;transform:rotate(var(--r));box-shadow:0 18px 40px rgba(0,0,0,.18);position:relative;transition:transform .3s}
+.item:hover{transform:rotate(0) translateY(-6px)}
+.item .pic{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--c)}
+.item .pic img{position:absolute}
+.item h3{font-size:46px;margin-top:20px}
+.item p{margin-top:6px;color:#55525a}
+.soon{position:absolute;top:-22px;right:-14px;z-index:3;background:var(--pink);color:var(--char);font-family:"Gochi Hand",cursive;font-size:26px;padding:6px 18px;border-radius:99px;transform:rotate(10deg);box-shadow:0 6px 14px rgba(0,0,0,.15)}
+.pz{position:absolute;inset:12% 18%;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:3px;transform:rotate(-3deg)}
+.pz i{background-size:400% 300%;border-radius:3px}
+.pz i:nth-child(7){transform:translate(26px,34px) rotate(14deg)}
+.pz i:nth-child(12){transform:translate(40px,22px) rotate(-10deg)}
+.notify{--bg:var(--paper);padding:clamp(80px,10vw,130px) 0}
+.notify h2{font-size:clamp(56px,8vw,120px);position:relative}
+.notify p{font-size:19px;max-width:48ch;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<section class="shead panel reveal">
+  <div class="wrap">
+    <p class="hand" style="font-size:32px">take one</p>
+    <h1 class="brush"><span style="position:relative;display:inline-block" data-sc="circle" data-c="pink" data-w="5" data-pad="8 26 14 26">Home</span></h1>
+    <p class="lede">Prints, puzzles and merch with Adura's art on them. The shop is still being set up, so nothing is for sale just yet.</p>
+    <div class="items">
+      <div class="item" style="--r:-2deg"><span class="soon">soon!</span><div class="pic" id="pr" style="--c:var(--yellow)"></div><h3 class="brush">Prints</h3><p>Signed archival prints of selected pieces.</p></div>
+      <div class="item" style="--r:1.5deg"><span class="soon">soon!</span><div class="pic" style="--c:var(--mint)"><div class="pz" id="pz"></div></div><h3 class="brush">Puzzles</h3><p>Favourite pieces cut into jigsaw puzzles.</p></div>
+      <div class="item" style="--r:-1deg"><span class="soon">soon!</span><div class="pic" id="mr" style="--c:var(--char)"></div><h3 class="brush">Merch</h3><p>Tees, totes and stickers with the art.</p></div>
+    </div>
+  </div>
+</section>
+<section class="notify panel reveal">
+  <div class="wrap">
+    <p class="hand" style="font-size:28px">don't miss the drop</p>
+    <h2 class="brush">Coming <span style="position:relative;display:inline-block" data-sc="zig" data-c="pink" data-w="16" data-pad="-14% 3% -12% 3%" data-behind>soon</span></h2>
+    <p>The first prints will be pieces from the Purple collection. Sign-up and prices will go here once the shop is ready.</p>
+    <a class="btn" href="work.html#purple" style="margin-top:28px">Browse the Purple collection →</a>
+  </div>
+</section>
+</main>
+<script src="sc.js"></script>
+<script src="motion.js"></script>
+<script>
+{
+const P=ADURA.P;
+document.getElementById('pr').innerHTML=`<img src="${P('eid-art')}" alt="" style="height:80%;left:50%;top:10%;transform:translateX(-50%) rotate(-3deg);border:8px solid #fff;box-shadow:0 8px 18px rgba(0,0,0,.2)">`;
+document.getElementById('pz').innerHTML=Array.from({length:12},(_,k)=>`<i style="background-image:url(${P('lost-soul')});background-position:${(k%4)*33.33}% ${Math.floor(k/4)*50}%"></i>`).join('');
+document.getElementById('mr').innerHTML=`<svg viewBox="0 0 200 150" style="position:absolute;inset:8% 0;width:100%;height:84%" aria-hidden="true"><path d="M70 18 L52 24 L28 44 L40 62 L56 52 L56 136 L144 136 L144 52 L160 62 L172 44 L148 24 L130 18 Q100 34 70 18Z" fill="#fff"/></svg><img src="${P('planetary')}" alt="" style="width:20%;left:40%;top:36%">`;
+ADURA.boot('Shop');
+}
+</script>
+</body>
+</html>
